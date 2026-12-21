@@ -14,14 +14,14 @@ fn decode(p: oci_val::Pool&, text: const u8[:]) -> i64 {
     let root, err = oci_val::parse_json(p, text); return root;
 }
 struct Bundle { uid: i64 = 0, gid: i64 = 0, argc: i64 = 0, spaces: i64 = 0, }
-fn oci_diagnostic(rc: i64) -> const u8[:] {
+inline fn oci_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; } if rc == 1 { return "unsupported OCI profile"; } if rc == 2 { return "invalid process"; } if rc == 3 { return "invalid namespace set"; } if rc == 4 { return "bundle filesystem error"; } return "deadline expired";
 }
-fn absolute(s: const u8[:]) -> bool {
+inline fn absolute(s: const u8[:]) -> bool {
     if s == "/" { return true; } if !starts_with(s, "/") || contains(s, 0) { return false; }
     for part in split(s[1..], 47) { if part.len == 0 || part == "." || part == ".." { return false; } } return !ends_with(s, "/");
 }
-fn number(p: const oci_val::Pool&, id: i64) -> i64 {
+inline fn number(p: const oci_val::Pool&, id: i64) -> i64 {
     if id < 0 || p.vals[id].kind != oci_val::KIND_INT || p.vals[id].ival > 4294967295 { return -1; } return p.vals[id].ival;
 }
 fn validate_bundle(text: const u8[:], out: Bundle&) -> i64 {
